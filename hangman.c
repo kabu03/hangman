@@ -8,57 +8,65 @@
 // This is the start menu, where the user decides if they want to start the game.
 void startMenu() {
 	char chosenCharacter;
-	printf("Press S to start playing the game!\n");
-	printf("Press Q to quit!\n");
-	chosenCharacter = _getch();
-	if (chosenCharacter == 'S' || chosenCharacter == 's') {
+	do {
 		system("cls");
-	}
-	else if (chosenCharacter == 'Q' || chosenCharacter == 'q') {
-		system("cls");
-		printf("That's fine. I hope you try again later!\n");
-		Sleep(2000);
-		exit(0);
-	}
-	else {
-		system("cls");
-		printf("Please enter either S or Q, not any different letter!\n");
-		startMenu();
-	}
+		printf("Press S to start playing the game!\n");
+		printf("Press Q to quit!\n");
+		chosenCharacter = _getch();
+
+		switch (chosenCharacter) {
+		case 'S':
+		case 's':
+			system("cls");
+			return;
+		case 'Q':
+		case 'q':
+			printf("That's fine. I hope you try again later!\n");
+			Sleep(2000);
+			exit(0);
+		default:
+			printf("Please enter either S or Q, not any different letter!\n");
+			Sleep(2000);
+		}
+	} while (chosenCharacter != 'S' && chosenCharacter != 's');
 }
 // The idea of this Menu is to allow the user to select a difficulty, each difficulty allows the user a specific number of mistakes to make before the game terminates.
 int difficultyMenu(int* difficulty) {
 	char chosenCharacter1;
-	printf("Welcome to the Hangman game! Will you prevail, or lose?\n");
-	printf("There is a total of four difficulties in this game, beginner, intermediate, hard, and EXTREME.\n");
-	printf("Press B for beginner mode.\n");
-	printf("Press I for intermediate mode.\n");
-	printf("Press H for hard mode.\n");
-	printf("Press E for extreme mode.\n\n");
-	chosenCharacter1 = _getch();
-	// Difficulty based on the user input.
-	if (chosenCharacter1 == 'B' || chosenCharacter1 == 'b') {
-		printf("You have chosen beginner mode.\n");
-		*difficulty = 1;
-	}
-	else if (chosenCharacter1 == 'I' || chosenCharacter1 == 'i') {
-		printf("You have chosen intermediate mode.\n");
-		*difficulty = 2;
-	}
-	else if (chosenCharacter1 == 'H' || chosenCharacter1 == 'h') {
-		printf("You have chosen hard mode.\n");
-		*difficulty = 3;
-	}
-	else if (chosenCharacter1 == 'E' || chosenCharacter1 == 'e') {
-		printf("You have chosen EXTREME mode!\nWARNING: be prepared >:(\n");
-		*difficulty = 4;
-	}
-	else {
+	do {
 		system("cls");
-		printf("Please enter a valid letter!\n");
-		difficultyMenu(difficulty);
-	}
-	return *difficulty;
+		printf("Welcome to the Hangman game! Will you prevail, or lose?\n");
+		printf("There is a total of four difficulties in this game, beginner, intermediate, hard, and EXTREME.\n");
+		printf("Press B for beginner mode.\n");
+		printf("Press I for intermediate mode.\n");
+		printf("Press H for hard mode.\n");
+		printf("Press E for extreme mode.\n\n");
+		chosenCharacter1 = _getch();
+
+		switch (chosenCharacter1) {
+		case 'B':
+		case 'b':
+			*difficulty = 1;
+			break;
+		case 'I':
+		case 'i':
+			*difficulty = 2;
+			break;
+		case 'H':
+		case 'h':
+			*difficulty = 3;
+			break;
+		case 'E':
+		case 'e':
+			*difficulty = 4;
+			break;
+		default:
+			printf("Please enter a valid letter!\n");
+			Sleep(2000);
+			continue;
+		}
+		return *difficulty;
+	} while (1);
 }
 // Function to convert a string to lowercase.
 char* toLowercase(char* str) {
@@ -130,7 +138,7 @@ void playHangman() {
 			printf("Error! Please enter a different, valid word length between 2 and 15.\n");
 		}
 
-	} while (1); // Will only break out on valid input, otherwise an infinite loop.
+	} while (1); // Will only break out on valid input.
 	printf("The length of the word you'll have to guess is %d.\nGood luck!\n", wordLength);
 	// Relation between difficulty level and number of mistakes the user is allowed to make.
 	int mistakes;
