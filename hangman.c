@@ -5,7 +5,7 @@
 #include <conio.h>
 #include <windows.h>
 
-// This is the start menu, where the user decides if they want to start the game.
+// This is the start menu, where the user decides if they want to start the game or quit.
 void startMenu() {
 	char chosenCharacter;
 	do {
@@ -30,7 +30,7 @@ void startMenu() {
 		}
 	} while (chosenCharacter != 'S' && chosenCharacter != 's');
 }
-// The idea of this Menu is to allow the user to select a difficulty, each difficulty allows the user a specific number of mistakes to make before the game terminates.
+// This is the difficulty menu where the user can select a difficulty, and based on that difficulty, the user has a specific number of mistakes to make before the game terminates.
 int difficultyMenu(int* difficulty) {
 	char chosenCharacter1;
 	do {
@@ -78,7 +78,7 @@ char* toLowercase(char* str) {
 	}
 	return originalStr; // Returning the original pointer.
 }
-// Function of finding a random word that has the same number of letters as requested by the user.
+// Function of finding a random word in the external text file that has the same number of letters as requested by the user.
 char* randomWord(int wordLength) {
 	FILE* fptr = NULL;
 	errno_t err;
@@ -96,23 +96,32 @@ char* randomWord(int wordLength) {
 		fclose(fptr);
 		return NULL;
 	}
+	int found = 0;
+	while (!found) {
+		int currentLine = 0;
+		int randomLine = (rand() % maxLines) + 1; // Get a new line number each time
 
-	int currentLine = 0;
-	while (fgets(word, wordLength + 2, fptr)) {
-		currentLine++;
-		if (currentLine == randomLine) {
-			// Checking if the word is of the desired length (excluding the newline character)
-			if (strlen(word) == wordLength + 1 && word[wordLength] == '\n') {
-				word[wordLength] = '\0'; // Remove newline
-				fclose(fptr);
-				return word;
+		rewind(fptr); // Go back to the start of the file each time
+
+		while (fgets(word, wordLength + 2, fptr)) {
+			currentLine++;
+			if (currentLine == randomLine) {
+				if (strlen(word) == wordLength + 1 && word[wordLength] == '\n') {
+					word[wordLength] = '\0'; // Terminate string properly
+					found = 1;
+					break;
+				}
 			}
-			break; // Break if we reached the random line but it's not of the desired length.
+		}
+
+		if (!found) {
+			// Could not find a valid word, try again
+			continue;
 		}
 	}
+
 	fclose(fptr);
-	free(word);
-	return randomWord(wordLength); // Recursive call if the word wasn't found.
+	return word; // Return the word that we've found
 }
 void playHangman() {
 	FILE* fptr;
@@ -141,7 +150,7 @@ void playHangman() {
 	} while (1); // Will only break out on valid input.
 	printf("The length of the word you'll have to guess is %d.\nGood luck!\n", wordLength);
 	// Relation between difficulty level and number of mistakes the user is allowed to make.
-	int mistakes;
+	int mistakes = 0;
 	if (difficulty == 1)
 		mistakes = 10;
 	else if (difficulty == 2)
@@ -153,17 +162,26 @@ void playHangman() {
 	printf("You are permitted %d mistakes!\n", mistakes);
 	//Creating the random word, and the underscore array which will be displayed to the user.
 	char* randomw = randomWord(wordLength);
+	if (randomw == NULL) {
+		fprintf(stderr, "Failed to get a random word.\n");
+		return; // Early return on error
+	}
 	randomw = toLowercase(randomw);
-	char* underscores = (char*)malloc(wordLength * sizeof(char));
+	char* underscores = (char*)malloc((wordLength+1) * sizeof(char));
+	if (underscores == NULL) {
+		fprintf(stderr, "Memory allocation failed\n");
+		exit(EXIT_FAILURE);
+	}
 	for (int i = 0; i < wordLength; i++) {
 		underscores[i] = '_';
 		printf("%c ", underscores[i]);
 	}
+	underscores[wordLength] = '\0';
 	// Variables that help in the main loop below, iterator is for the game to keep going, keeps incrementing by 1.
 	int iterator = 1;
 	int win;
 	// The following wrongCharacters array will be used to store the user's wrong guesses.
-	char wrongCharacters[10] = { 0 };
+	char wrongCharacters[11] = { 0 };
 	int counter = 0;
 	// Main loop that allows the user to play the game!
 	for (int k = 0; k <= iterator; k++) {
@@ -231,7 +249,7 @@ void playHangman() {
 		// Printing the word with underscores to represent missing letters, as well as the losing scenario!
 		for (int i = 0; i < wordLength; i++) {
 			if (mistakes == 0) {
-				printf("You've lost the game! The word was %s\nBetter luck next time x_x!\n", randomw);
+				printf("You've lost the game! The word was %s\nBetter luck next time x_x\n", randomw);
 				Sleep(2000);
 				return;
 			}
@@ -240,6 +258,7 @@ void playHangman() {
 		iterator++;
 	}
 	free(randomw);
+	randomw = NULL;
 	free(underscores);
 
 }
@@ -252,7 +271,7 @@ int main(void) {
 	do {
 		playHangman(); // Play a round of Hangman.
 		printf("Would you like to play again? Enter Y if so, and enter anything else if you'd like to quit. ");
-		scanf_s(" %c", &playAgain); // A space is added before %c to skip any leftover newline characters.
+		scanf_s(" %c", &playAgain, 1); // A space is added before %c to skip any leftover newline characters.
 
 		while (getchar() != '\n'); // Clears the input buffer.
 
